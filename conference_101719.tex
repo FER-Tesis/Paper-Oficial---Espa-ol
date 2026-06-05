@@ -1,0 +1,412 @@
+\documentclass[conference]{IEEEtran}
+\IEEEoverridecommandlockouts
+% The preceding line is only needed to identify funding in the first footnote. If that is unneeded, please comment it out.
+\usepackage{cite}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{algorithmic}
+\usepackage{graphicx}
+\usepackage{textcomp}
+\usepackage{xcolor}
+\def\BibTeX{{\rm B\kern-.05em{\sc i\kern-.025em b}\kern-.08em
+    T\kern-.1667em\lower.7ex\hbox{E}\kern-.125emX}}
+\usepackage{float}
+\usepackage{placeins}
+\usepackage{capt-of}
+\begin{document}
+
+\title{Solución web para el monitoreo facial de emociones en tiempo real utilizando Redes Neuronales Convolucionales para un call center de cobranzas en Lima\\
+
+\thanks{Identify applicable funding agency here. If none, delete this.}
+}
+
+\author{\IEEEauthorblockN{1\textsuperscript{st} Chicana Romero, Marzzio Braulio}
+\IEEEauthorblockA{\textit{Ingenieria (of Aff.)} \\
+\textit{ Universidad Peruana de Ciencias Aplicadas (of Aff.)}\\
+Lima, Perú \\
+0009-0003-2959-0606}
+\and
+\IEEEauthorblockN{2\textsuperscript{nd} Navarro Chacon, Juan Jose}
+\IEEEauthorblockA{\textit{Ingenieria (of Aff.)} \\
+\textit{Universidad Peruana de Ciencias Aplicadas (of Aff.)}\\
+Lima, Perú \\
+0009-0003-9701-6606}
+\and
+\IEEEauthorblockN{3\textsuperscript{rd} Rosales Caururu, Abel Nehemias }
+\IEEEauthorblockA{\textit{Ingenieria (of Aff.)} \\
+\textit{Universidad Peruana de Ciencias Aplicadas (of Aff.)}\\
+Lima, Perú \\
+0000-0002-5331-1772}
+}
+
+\maketitle
+
+\begin{abstract}
+Los agentes de call center que trabajan en el área de cobranzas lidian a diario con conversaciones que suelen ser tensas y emocionalmente desgastantes. Aunque deben mantener una actitud cordial y profesional, muchas veces esto no coincide con lo que realmente sienten, lo que genera una disonancia emocional que afecta su bienestar psicológico y, con el tiempo, su desempeño. La presión constante, sumada al trato con clientes incómodos o frustrados, puede desencadenar estrés, cansancio físico y agotamiento emocional. A pesar de ello, la mayoría de empresas no cuenta con herramientas que permitan identificar a tiempo estas señales, lo que dificulta intervenir antes de que el malestar del agente escale. De acuerdo con la OMS (2024), el estrés laboral provoca pérdidas de productividad superiores a un billón de dólares al año, lo que pone en evidencia la importancia de abordar este problema desde una perspectiva tecnológica.
+
+Frente a esta situación, la investigación propone la implementación de una arquitectura de affective computing que emplea técnicas de deep learning para monitorear en tiempo real el estado emocional de los agentes. El sistema utiliza modelos EfficientNet preentrenados con el dataset AffectNet para clasificar emociones básicas como alegría, tristeza, ira, miedo, sorpresa, disgusto y neutralidad. A partir de estas predicciones, se aplican reglas de inferencia que permiten identificar patrones que podrían estar relacionados con niveles elevados de estrés u otros indicadores de malestar emocional. Durante su aplicación en un entorno real de cobranzas, el sistema mostró un funcionamiento estable y fue capaz de detectar emociones negativas sostenidas con suficiente consistencia para generar alertas tempranas a los supervisores, lo que evidencia su potencial como herramienta de apoyo para la gestión emocional y la toma de decisiones en estos entornos laborales.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Reconocimiento emocional en tiempo real, Call centers, Estrés laboral
+\end{IEEEkeywords}
+
+\section{Introduction}
+En los call centers dedicados a cobranzas, los agentes suelen enfrentarse a conversaciones que son emocionalmente tensas y, en muchos casos, desagradables. El contacto continuo con clientes molestos, frustrados o con morosidad obliga al trabajador a mantener una actitud empática y controlada, aunque muchas veces no refleje lo que realmente siente. Esta discrepancia entre la emoción interna y la expresión exigida conocida como disonancia emocional ha sido señalada por la psicología organizacional como un factor que incrementa el estrés laboral, la fatiga emocional y reduce la motivación intrínseca \cite{b6}. Con el tiempo, estas condiciones no solo afectan el bienestar del agente, sino que terminan impactando en el clima laboral, en la calidad del servicio y en la permanencia del personal, generando rotación y disminución de la productividad.
+
+De manera complementaria, se ha evidenciado que los agentes de call center presentan niveles moderados de estrés ocupacional, siendo la carga laboral uno de los principales factores estresores \cite{b9}. Este hallazgo resulta relevante para los entornos de cobranzas, donde la presión por cumplir indicadores, la atención continua de llamadas y la interacción con clientes difíciles pueden incrementar el desgaste emocional del trabajador. Asimismo, se señala que, si estos niveles de estrés no son gestionados oportunamente, pueden derivar en burnout, ausentismo y mayores índices de rotación, lo que refuerza la necesidad de contar con herramientas que permitan identificar señales tempranas de sobrecarga emocional \cite{b9}.
+
+A pesar de ello, la supervisión del desempeño en este tipo de centros se apoya principalmente en métricas operativas duración de llamadas, tiempos de respuesta o índices de cumplimiento y en la valoración subjetiva del supervisor. Si bien estos indicadores permiten medir ciertos aspectos del rendimiento, no ofrecen una forma de identificar en tiempo real cómo se siente el agente ni de detectar señales tempranas de sobrecarga emocional. Esta falta de visibilidad emocional puede ser crítica en contextos donde el estrés acumulado suele manifestarse antes de cualquier caída observable en las métricas tradicionales, lo que evidencia la necesidad de incorporar herramientas tecnológicas que permitan un seguimiento más completo y objetivo.
+
+En paralelo, los avances recientes en visión por computadora y técnicas de Deep Learning han abierto nuevas posibilidades para el reconocimiento automático de emociones mediante análisis facial. Modelos basados en redes neuronales convolucionales han demostrado un buen desempeño en la identificación de emociones básicas en ambientes interactivos y en tiempo real \cite{b1}. Además, investigaciones sobre bases de datos emocionales han resaltado la importancia de trabajar con conjuntos de entrenamiento diversos y representativos para garantizar resultados más robustos \cite{b8}. Estos progresos permiten plantear la idea de llevar estas tecnologías, originalmente probadas en entornos controlados, hacia escenarios laborales reales donde puedan complementar los métodos tradicionales de gestión.
+
+En esa línea, la presente investigación se centra en el desarrollo de una solución web que permite monitorear en tiempo real las emociones de los agentes mientras atienden llamadas. Para ello se emplea un modelo EfficientNet preentrenado con el dataset AffectNet, capaz de reconocer emociones básicas como alegría, tristeza, miedo, ira, sorpresa, disgusto y neutralidad. El sistema, además de clasificar estas emociones, genera alertas automáticas cuando detecta estados negativos prolongados, con el propósito de brindar a los supervisores información útil que facilite intervenciones oportunas y una gestión más empática del equipo. Con ello se busca no solo mejorar el bienestar emocional de los trabajadores, sino también contribuir a un desempeño organizacional más saludable y eficiente.
+
+
+
+\section{Related Works}
+
+El reconocimiento automático de emociones se ha convertido en una herramienta importante para comprender el comportamiento humano, especialmente en entornos laborales donde el estado emocional del trabajador influye directamente en su desempeño. En los últimos años, distintos estudios han demostrado que las redes neuronales convolucionales (CNN) son eficaces para analizar expresiones faciales y clasificar emociones en tiempo real, logrando altos niveles de precisión incluso en aplicaciones interactivas.
+
+Por ejemplo, en \cite{b1} se desarrolló un sistema web basado en MobileNet V1 que alcanzó 96.46 \% de exactitud en CK+ y 98.43 \% en JAFFE, valores obtenidos al comparar las predicciones del modelo con las etiquetas reales de los datasets. Este aporte estableció un punto de referencia inicial para la construcción de sistemas web de reconocimiento facial de emociones, demostrando que es posible implementar modelos ligeros en entornos web sin comprometer significativamente el rendimiento. No obstante, estos resultados fueron obtenidos en datasets controlados, lo que limita su generalización a contextos reales con condiciones más variables.
+
+Otros trabajos, como \cite{b2}, se han enfocado no solo en clasificar emociones, sino en medir su intensidad mediante el análisis del movimiento muscular facial utilizando optical flow. Este enfoque no emplea métricas de exactitud tradicional, ya que no busca determinar si una emoción es “correcta” o “incorrecta”, sino evaluar la magnitud del cambio en el rostro. Esto resulta especialmente útil para identificar emociones negativas sostenidas en entornos laborales de alta demanda emocional. Sin embargo, la complejidad de este tipo de técnicas puede implicar mayores costos computacionales, lo que dificulta su implementación en sistemas en tiempo real.
+
+De manera complementaria, en \cite{b3} se propuso UMEDNet, un modelo multimodal que integra video, audio y texto para lograr una lectura emocional más completa. Su rendimiento alcanzó 85.27 \% de exactitud, métrica calculada tras fusionar todas las modalidades. Aunque su implementación requiere más recursos computacionales, este enfoque demostró que la combinación de distintas señales puede mejorar la detección emocional en escenarios más cercanos a la realidad. A pesar de ello, su complejidad técnica puede representar una barrera para su adopción en entornos donde se requiere eficiencia y rapidez en el procesamiento.
+
+Asimismo, \cite{b4} presentó EmoBERTa–CNN, una arquitectura híbrida que combina Transformers y CNN para aprovechar tanto la información semántica del texto como las características visuales del rostro. Utilizando el dataset SemEval, este modelo alcanzó un F1-score del 96 \%, métrica especialmente relevante en situaciones donde las clases emocionales se encuentran desbalanceadas. Este tipo de enfoques resalta la importancia de integrar distintas fuentes de información; sin embargo, también incrementa la complejidad del sistema, lo que puede dificultar su implementación en soluciones en tiempo real.
+
+En cuanto a aplicaciones relacionadas con estrés laboral, \cite{b5} propuso Conv-XGBoost, un sistema que clasifica las siete emociones básicas y las agrupa en categorías positivas o negativas con el fin de detectar posibles estados de estrés. Su modelo obtuvo 99.7 \% de exactitud, calculada a partir de la proporción de emociones correctamente clasificadas en su dataset. A pesar de su alto rendimiento, este tipo de propuestas se centra principalmente en la clasificación de emociones, sin abordar de manera integral su integración dentro de sistemas operativos reales que permitan una intervención oportuna en entornos laborales.
+
+Recientemente, \cite{b10} propuso un enfoque de aprendizaje profundo basado en EfficientNet-B0 y mecanismos de atención Squeeze-and-Excitation para el reconocimiento de expresiones faciales y la detección de autenticidad emocional. El modelo fue capaz de clasificar siete emociones básicas (enojo, disgusto, miedo, felicidad, neutralidad, tristeza y sorpresa) dentro de una arquitectura dual-task, alcanzando una exactitud de 98.5 \% en reconocimiento emocional y 92.2 \% en detección de autenticidad. Además, los autores implementaron un sistema funcional en tiempo real, demostrando la viabilidad de utilizar EfficientNet-B0 en aplicaciones prácticas de reconocimiento emocional. No obstante, su propuesta se enfoca principalmente en distinguir expresiones genuinas y falsas, sin abordar el monitoreo continuo de estados emocionales en entornos laborales específicos.
+
+Asimismo, \cite{b11} propusieron CNN-DET, una arquitectura híbrida que combina Redes Neuronales Convolucionales (CNN) y Deep Extra Trees (DET) para el reconocimiento automático de emociones faciales. La propuesta aprovecha la capacidad de las CNN para extraer características jerárquicas de las expresiones faciales, mientras que el clasificador DET mejora la capacidad de discriminación entre emociones visualmente similares. El modelo fue evaluado utilizando los datasets FER-2013, AffectNet y RAF-DB, alcanzando una precisión de 98.16 \% en FER-2013 y 91.29 \% en AffectNet. Además, los resultados demostraron una adecuada capacidad de generalización frente a variaciones de iluminación, pose y diversidad demográfica, aspectos fundamentales para aplicaciones de reconocimiento emocional en entornos reales. Los autores concluyen que el uso de datasets amplios y representativos como AffectNet contribuye significativamente a la robustez del modelo, permitiendo validar su desempeño en escenarios menos controlados y más cercanos a condiciones reales de operación [11].
+
+
+Desde la psicología organizacional, estudios como \cite{b6} han examinado cómo afectan las emociones negativas sostenidas a los agentes de call center. En este trabajo se analizaron variables como disonancia emocional, estrés, motivación intrínseca y conflicto trabajo–familia, utilizando escalas psicométricas en lugar de métricas computacionales. Estos enfoques permiten comprender en profundidad el impacto del estado emocional en el trabajador, aunque no ofrecen soluciones tecnológicas para su monitoreo en tiempo real.
+
+En una línea similar, \cite{b7} defendió la vigencia del modelo de emociones básicas, argumentando que estas mantienen una base común pese a diferencias culturales. Complementariamente, \cite{b8} desarrolló una base de datos facial para población brasileña, evaluando acuerdo interevaluador y validez de contenido, lo que resalta la importancia de trabajar con datasets diversos para mejorar la precisión y reducir sesgos en los modelos de reconocimiento emocional.
+
+Con el objetivo de sintetizar las principales características de los estudios revisados, la Tabla \ref{tab:related_works_comparison} presenta una comparación de los modelos, datasets y resultados reportados en investigaciones recientes relacionadas con el reconocimiento emocional.
+
+\begin{table}[H]
+\caption{Comparison of Related Works}
+\label{tab:related_works_comparison}
+\centering
+\scriptsize
+\begin{tabular}{|c|p{1.25cm}|p{1.35cm}|p{1.1cm}|}
+\hline
+\textbf{Ref.} & \textbf{Model} & \textbf{Dataset} & \textbf{Accuracy} \\
+\hline
+[1] & MobileNet V1 & CK+, JAFFE & 96.46\%, 98.43\% \\
+\hline
+[2] & Optical Flow & Facial Variations & N/A \\
+\hline
+[3] & UMEDNet & Multimodal Dataset & 85.27\% \\
+\hline
+[4] & EmoBERTa-CNN & SemEval & 96\% \\
+\hline
+[5] & Conv-XGBoost & FER Dataset & 99.7\% \\
+\hline
+[10] & EfficientNet-B0 + SE & Curated Dataset & 98.5\% \\
+\hline
+[11] & CNN-DET & AffectNet, RAF-DB & 91.29\% \\
+\hline
+\textbf{Propuesta} & \textbf{EfficientNet-B3} & \textbf{AffectNet} & \textbf{89\%} \\
+\hline
+\end{tabular}
+\end{table}
+
+La Tabla \ref{tab:related_works_comparison} resume las principales características de los estudios revisados. Se observa que las investigaciones recientes han alcanzado altos niveles de precisión mediante el uso de arquitecturas basadas en aprendizaje profundo y conjuntos de datos cada vez más diversos. Asimismo, destaca la utilización de datasets como AffectNet y RAF-DB, los cuales permiten mejorar la capacidad de generalización de los modelos frente a escenarios reales.
+
+Si bien varios trabajos reportan precisiones superiores al 90\%, la mayoría de ellos fueron evaluados sobre conjuntos de datos controlados o escenarios experimentales específicos. Estos estudios demuestran el potencial de las técnicas modernas de reconocimiento emocional y sirven como base para el desarrollo de soluciones orientadas a entornos reales de monitoreo emocional.
+
+
+En conjunto, estos estudios evidencian avances significativos tanto en el rendimiento de los modelos como en la comprensión del componente emocional en contextos laborales. Sin embargo, aún existe un vacío en propuestas diseñadas específicamente para call centers de cobranzas, donde la detección temprana de emociones negativas puede marcar una diferencia crucial en la intervención oportuna y en la prevención del desgaste emocional. En ese sentido, la presente investigación propone un sistema web basado en EfficientNet preentrenado con AffectNet para monitorear emociones en tiempo real, priorizando eficiencia computacional, estabilidad operativa y aplicabilidad práctica en escenarios de alta presión emocional, buscando cerrar la brecha entre la investigación teórica y su aplicación en entornos reales.
+
+\section{Main Contribution}
+\subsection{Context/Background/Overview}
+En actividades donde la interacción constante con personas forma parte del trabajo diario, las emociones desempeñan un rol determinante en el desempeño del trabajador. Esto es especialmente evidente en los call centers de cobranzas, donde los agentes deben gestionar conversaciones que suelen ser tensas o conflictivas. A lo largo de una jornada laboral, estos intercambios pueden generar un desgaste emocional significativo, manifestado en forma de estrés, fatiga o desmotivación, y en algunos casos, en una desconexión entre lo que el trabajador siente y lo que debe expresar.
+
+Tal como se ha evidenciado en estudios de psicología organizacional, cuando estas tensiones se sostienen en el tiempo, afectan tanto el bienestar del agente como la calidad del servicio que brinda, incrementando además la probabilidad de rotación de personal y disminución de la productividad \cite{b6}. Esta problemática resulta especialmente crítica en entornos de cobranzas, donde la presión por cumplir objetivos se combina con interacciones emocionalmente exigentes.
+
+En paralelo, los avances en visión por computadora y técnicas de \textit{deep learning} han permitido desarrollar modelos capaces de reconocer emociones a partir de señales visuales con niveles de precisión cada vez más altos. En \cite{b1}, por ejemplo, se demostró que es posible integrar modelos ligeros como MobileNet V1 en una plataforma web, alcanzando niveles de exactitud superiores al 95\%. A partir de ello, diversas investigaciones han ampliado este enfoque, incorporando información dinámica del rostro mediante técnicas como \textit{optical flow} \cite{b2}, o integrando múltiples modalidades como audio y texto para enriquecer la interpretación emocional \cite{b3}.
+
+Asimismo, se han desarrollado arquitecturas híbridas que combinan redes neuronales convolucionales con modelos basados en Transformers, mejorando la capacidad de análisis en contextos más complejos \cite{b4}. En el ámbito específico de la detección de estrés, también se han propuesto modelos como Conv-XGBoost, que agrupan emociones en categorías positivas y negativas con el fin de identificar posibles estados de riesgo emocional \cite{b5}.
+
+A pesar de estos avances, esta línea tecnológica aún no se ha aplicado de manera directa y sistemática en el entorno de los call centers de cobranzas. En estos contextos, el reconocimiento oportuno de emociones negativas podría servir como una herramienta clave para la detección temprana de situaciones de riesgo y la implementación de estrategias de intervención orientadas al bienestar laboral. Adicionalmente, estudios enfocados en la construcción de datasets, como \cite{b8}, han resaltado la importancia de utilizar conjuntos de entrenamiento culturalmente diversos, con el fin de reducir sesgos y mejorar la confiabilidad de los modelos de reconocimiento emocional.
+
+Frente a este panorama, la presente investigación propone el desarrollo de una solución web basada en inteligencia artificial que emplea un modelo EfficientNet preentrenado con el dataset AffectNet para identificar emociones básicas en tiempo real mientras los agentes atienden llamadas. El objetivo es aportar una herramienta que permita conectar los avances técnicos en reconocimiento emocional con las necesidades reales de la operación en call centers de cobranzas, considerando que las emociones sostenidas —especialmente las negativas influyen directamente en la rotación del personal, la productividad diaria y la satisfacción laboral.
+
+\subsection{Method}
+El aporte metodológico de este estudio se centra en la implementación de un sistema web funcional capaz de realizar reconocimiento emocional en tiempo real mediante una red neuronal convolucional EfficientNet preentrenada con el dataset AffectNet. Aunque no se propone el desarrollo de un modelo nuevo, la contribución radica en la adaptación, integración y operativización de un modelo de visión por computadora dentro de una arquitectura web orientada específicamente al entorno laboral de los call centers de cobranzas, donde la detección temprana de emociones negativas sostenidas resulta clave para el bienestar y el desempeño del agente.
+
+La Figura 1 muestra la arquitectura general del sistema propuesto, la cual integra los componentes de captura, procesamiento, almacenamiento y visualización emocional. Esta arquitectura representa el flujo completo de información desde la adquisición de imágenes mediante la webcam del agente hasta la presentación de resultados y alertas para supervisores y administradores.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.95\linewidth]{tesos.png}
+\caption{Arquitectura general del sistema de monitoreo emocional en tiempo real}
+\label{fig:general_architecture}
+\end{figure}
+
+La Figura 2 presenta la arquitectura física de la solución implementada, mostrando los componentes de infraestructura involucrados en el procesamiento emocional, incluyendo los dispositivos de captura, el hub de cámaras, los servicios cloud, el modelo de inteligencia artificial, la base de datos y la plataforma web utilizada por supervisores y administradores.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.75\linewidth]{image.png}
+\caption{Arquitectura física de la solución propuesta}
+\label{fig:physical_architecture}
+\end{figure}
+
+El método inicia con la captura continua de fotogramas a través de la cámara web del agente, operando a una tasa aproximada de entre 10 y 15 cuadros por segundo, lo cual permite un equilibrio entre fluidez temporal y eficiencia computacional. Cada fotograma es sometido a un proceso de detección de rostro, seguido de un preprocesamiento que incluye redimensionamiento de la imagen a un tamaño estándar compatible con el modelo (por ejemplo, 224x224 píxeles), normalización de valores de intensidad y eliminación de ruido básico, con el objetivo de garantizar condiciones adecuadas para la inferencia.
+
+La Figura 3 presenta el pipeline de procesamiento emocional implementado en la solución propuesta. El flujo describe las etapas ejecutadas por el sistema, desde la captura de imágenes faciales hasta la clasificación emocional, el almacenamiento de resultados, la visualización en tiempo real y la generación automática de alertas para los supervisores.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.95\linewidth]{pipeline.png}
+\caption{Pipeline de procesamiento emocional de la solución propuesta}
+\label{fig:emotion_pipeline}
+\end{figure}
+
+Posteriormente, las imágenes preprocesadas son ingresadas al modelo EfficientNet-B3, seleccionado por su capacidad para equilibrar profundidad, resolución y número de parámetros, permitiendo alcanzar altos niveles de precisión con un costo computacional reducido. El modelo ha sido previamente entrenado con el dataset AffectNet, uno de los conjuntos de datos más extensos y diversos en reconocimiento facial de emociones, lo que le permite generalizar ante variaciones culturales, condiciones de iluminación y diferencias gestuales.
+
+La selección de EfficientNet-B3 responde a su capacidad para alcanzar altos niveles de precisión manteniendo una complejidad computacional relativamente baja. A diferencia de arquitecturas más profundas que requieren mayores recursos de procesamiento, la familia EfficientNet utiliza un mecanismo de escalamiento compuesto que optimiza simultáneamente la profundidad, el ancho y la resolución de entrada de la red. Esta característica resulta especialmente relevante para aplicaciones de monitoreo emocional en tiempo real, donde es necesario mantener tiempos de respuesta reducidos sin comprometer la calidad de las predicciones.
+
+Diversas investigaciones recientes han demostrado la efectividad de la arquitectura EfficientNet en tareas de reconocimiento emocional facial. Por ejemplo, Diya et al. \cite{b10} emplearon EfficientNet-B0 para la clasificación de emociones y detección de autenticidad emocional, alcanzando elevados niveles de precisión en escenarios reales. Estos resultados respaldan el uso de variantes más avanzadas de la misma familia, como EfficientNet-B3, dentro de sistemas interactivos de inferencia continua orientados al monitoreo emocional
+
+La utilización del dataset AffectNet resulta fundamental para el desarrollo de sistemas de reconocimiento emocional robustos, debido a que constituye una de las bases de datos más amplias y diversas disponibles en este campo. AffectNet contiene cientos de miles de imágenes faciales recopiladas en condiciones reales, incluyendo variaciones de iluminación, pose, expresiones faciales, edad, género y contexto cultural. Esta diversidad permite que los modelos entrenados con dicho conjunto de datos desarrollen una mayor capacidad de generalización frente a escenarios no controlados. Además, investigaciones recientes han continuado empleando AffectNet como referencia para evaluar modelos de reconocimiento emocional facial, destacando su relevancia para aplicaciones que requieren operar en entornos dinámicos y heterogéneos \cite{b11}.
+
+El proceso de inferencia genera una probabilidad asociada a cada una de las emociones básicas consideradas (alegría, tristeza, ira, miedo, sorpresa, disgusto y neutralidad). A partir de estas probabilidades, se determina la emoción predominante en cada fotograma. Estas predicciones son registradas de manera continua y almacenadas temporalmente para su posterior análisis.
+
+Con el fin de identificar estados emocionales relevantes, se implementa un mecanismo de reglas basado en ventanas temporales deslizantes. En este enfoque, se define un intervalo de tiempo determinado (por ejemplo, entre 10 y 30 segundos) en el cual se evalúa la frecuencia de aparición de emociones clasificadas como negativas (como ira, tristeza o disgusto). Si estas emociones superan un umbral predefinido dentro del intervalo, el sistema interpreta que existe una condición de emoción negativa sostenida y genera automáticamente una alerta para el supervisor.
+
+El uso de ventanas temporales deslizantes permite reducir el impacto de predicciones erróneas aisladas que pueden producirse debido a cambios momentáneos en la expresión facial, movimientos involuntarios o variaciones en la calidad de la imagen capturada. En lugar de tomar decisiones basadas en un único fotograma, el sistema analiza tendencias emocionales a lo largo del tiempo, proporcionando una representación más estable y confiable del estado emocional del agente. Este enfoque resulta especialmente útil para la identificación de emociones negativas sostenidas, ya que prioriza patrones persistentes sobre eventos transitorios y disminuye la probabilidad de generar alertas innecesarias.
+
+Las predicciones emocionales y las alertas generadas son transmitidas en tiempo real a un panel de supervisión, donde se visualizan mediante dashboards interactivos que permiten observar tanto el estado actual como la evolución emocional del agente a lo largo del tiempo. Este enfoque supera los métodos tradicionales de supervisión basados únicamente en métricas operativas, al proporcionar una señal continua, objetiva y contextualizada del estado emocional.
+
+El dashboard constituye el principal punto de interacción para los supervisores, permitiendo visualizar información emocional de forma consolidada y comprensible. Entre los indicadores presentados se incluyen la emoción predominante del agente, la frecuencia de aparición de emociones negativas, el historial emocional por intervalos de tiempo y las alertas activas generadas por el sistema. Esta visualización facilita la identificación de patrones emocionales persistentes y proporciona información útil para la toma de decisiones orientadas al bienestar del trabajador. Asimismo, el almacenamiento histórico de las emociones permite realizar análisis longitudinales y detectar tendencias que podrían pasar desapercibidas mediante métodos tradicionales de supervisión.
+
+La Figura 4 muestra el dashboard desarrollado para los supervisores, el cual permite visualizar en tiempo real la distribución de emociones detectadas, el estado emocional de los agentes monitoreados y las alertas generadas por el sistema. Esta interfaz centraliza la información emocional procesada por el modelo de inteligencia artificial, facilitando el seguimiento continuo de los agentes y apoyando la toma de decisiones orientadas a la gestión del bienestar laboral.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.95\linewidth]{dashboard.png}
+\caption{Dashboard de supervisión para el monitoreo emocional en tiempo real}
+\label{fig:supervisor_dashboard}
+\end{figure}
+
+
+Finalmente, la metodología incluye el diseño de una arquitectura web multirol que permite la interacción de distintos tipos de usuarios. Los agentes son monitoreados de manera no intrusiva durante su jornada laboral, los supervisores acceden a información en tiempo real para la toma de decisiones, y los administradores gestionan la configuración del sistema, usuarios y reportes. Esta integración permite establecer un sistema de trazabilidad emocional capaz de generar reportes longitudinales y facilitar estrategias de intervención orientadas tanto al bienestar del trabajador como a la mejora del rendimiento organizacional.
+
+La combinación de estos componentes permite construir una solución orientada al monitoreo emocional continuo, capaz de integrar técnicas modernas de visión por computadora con mecanismos de supervisión adaptados a entornos laborales reales. De esta manera, el sistema no solo realiza la clasificación automática de emociones, sino que también proporciona herramientas para la detección temprana de situaciones de riesgo emocional, contribuyendo al bienestar de los agentes y facilitando procesos de gestión más informados dentro de los call centers de cobranzas.
+
+
+\section{Experiments}
+
+Para evaluar el desempeño del sistema en un contexto real del área de cobranzas, se realizaron pruebas directamente con agentes durante sus jornadas laborales, integrando el modelo EfficientNet-B3 preentrenado con AffectNet dentro del flujo operativo habitual. La evaluación se llevó a cabo en condiciones reales de trabajo, donde los agentes atendían llamadas con clientes, lo que permitió analizar el comportamiento del sistema en un entorno dinámico y no controlado.
+
+La cámara del agente capturó video en tiempo real, procesando cada fotograma mediante el pipeline compuesto por las etapas de captura, preprocesamiento, inferencia y visualización. Este flujo permitió realizar el reconocimiento emocional de manera continua sin interferir en las actividades del agente.
+
+\subsection{Experimental Setup}
+
+La evaluación experimental se realizó en un entorno real de cobranzas con la participación de dos agentes durante el desarrollo normal de sus actividades laborales. Las pruebas tuvieron una duración aproximada de tres horas, período durante el cual el sistema permaneció operando de forma continua mientras los agentes atendían llamadas y realizaban sus tareas habituales.
+
+La solución fue ejecutada en una computadora de escritorio equipada con un procesador Intel Core i5 de 12.ª generación, 16 GB de memoria RAM y sistema operativo Windows 11, recursos suficientes para soportar el procesamiento en tiempo real de imágenes faciales. Para la captura de video se utilizó una cámara web externa conectada al sistema, encargada de obtener los fotogramas que posteriormente fueron procesados por el modelo de reconocimiento emocional.
+
+Durante las pruebas se evaluó el comportamiento del sistema bajo condiciones reales de operación, considerando variaciones de iluminación, movimientos naturales del rostro, cambios de postura y diferentes expresiones faciales generadas durante la interacción con los clientes. Estas condiciones permitieron analizar el desempeño del modelo fuera de entornos controlados y verificar su capacidad para adaptarse a situaciones propias del trabajo diario en un call center de cobranzas.
+
+
+El modelo EfficientNet-B3, previamente entrenado con el dataset AffectNet, fue utilizado para identificar siete emociones básicas: felicidad, tristeza, enojo, sorpresa, miedo, disgusto y neutralidad. Las predicciones obtenidas fueron procesadas mediante el mecanismo de análisis temporal implementado en la solución, permitiendo generar alertas cuando se detectaban emociones negativas sostenidas durante un intervalo de tiempo determinado.
+
+Con el propósito de resumir las principales características del entorno de evaluación, la Tabla \ref{tab:experimental_setup} presenta la configuración experimental utilizada durante las pruebas realizadas.
+
+\begin{table}[htbp]
+\caption{Configuración experimental utilizada durante la evaluación}
+\label{tab:experimental_setup}
+\centering
+\small
+\begin{tabular}{|l|l|}
+\hline
+\textbf{Parámetro} & \textbf{Valor} \\
+\hline
+Participantes & 2 agentes de cobranzas \\
+\hline
+Duración de la prueba & 3 horas \\
+\hline
+Entorno de evaluación & Call center de cobranzas \\
+\hline
+Modelo utilizado & EfficientNet-B3 \\
+\hline
+Dataset de entrenamiento & AffectNet \\
+\hline
+Emociones detectadas & 7 emociones básicas \\
+\hline
+Dispositivo de captura & Webcam externa USB \\
+\hline
+Modo de operación & Monitoreo en tiempo real \\
+\hline
+Generación de alertas & Emociones negativas sostenidas \\
+\hline
+\end{tabular}
+\end{table}
+
+
+\subsection{Performance Evaluation}
+
+Durante las sesiones de evaluación, el sistema mostró un comportamiento estable y consistente, logrando identificar las emociones básicas del agente bajo distintas condiciones operativas. A diferencia de escenarios experimentales controlados, las pruebas incluyeron variaciones en iluminación, movimientos naturales del rostro, cambios de postura y oclusiones parciales, lo que permitió validar la robustez del modelo en un entorno real.
+
+Se observó que la mayoría de las predicciones coincidían con las expresiones faciales percibidas visualmente, lo que indica un nivel adecuado de confiabilidad para su aplicación en entornos laborales. Las emociones detectadas con mayor claridad fueron alegría, enojo, sorpresa y neutralidad, manteniendo consistencia a lo largo de las sesiones. Asimismo, el sistema fue capaz de conservar un comportamiento estable aun cuando los agentes realizaban movimientos habituales durante la atención de llamadas, como giros de cabeza, cambios de postura o modificaciones en la distancia respecto a la cámara.
+
+Adicionalmente, se evaluó la efectividad del sistema en términos de precisión en la detección de emociones, comparando las predicciones del modelo con la interpretación visual de las expresiones faciales por parte de observadores. Como resultado, el sistema alcanzó una precisión aproximada del 89 \% en la clasificación de emociones básicas en condiciones reales. Este resultado evidencia que el modelo mantiene un nivel adecuado de desempeño incluso en escenarios no controlados, lo que refuerza su aplicabilidad en entornos laborales dinámicos como los call centers de cobranzas.
+
+Si bien la precisión alcanzada es inferior a los valores reportados por algunos estudios evaluados sobre conjuntos de datos controlados, el resultado obtenido resulta consistente con las condiciones reales del entorno de evaluación. Durante las pruebas estuvieron presentes factores como variaciones de iluminación, movimientos naturales de los agentes, cambios de postura y oclusiones parciales del rostro, elementos que incrementan significativamente la complejidad del proceso de reconocimiento emocional. A pesar de estas condiciones, el sistema mantuvo una capacidad de clasificación adecuada, evidenciando la capacidad de generalización del modelo EfficientNet-B3 cuando es aplicado en escenarios operativos reales.
+
+
+Las emociones de menor frecuencia, como miedo y sorpresa, también fueron identificadas por el sistema cuando estuvieron presentes durante las sesiones de evaluación. Sin embargo, debido a la naturaleza de las actividades desarrolladas por los agentes, estas emociones aparecieron de forma menos recurrente que estados emocionales como neutralidad, felicidad o disgusto. Este comportamiento es coherente con el contexto operativo evaluado y permite observar que el sistema mantiene su capacidad de clasificación aun cuando la distribución de emociones no es uniforme.
+
+En términos de rendimiento, se registró una latencia promedio de entre 160 y 170 milisegundos desde la captura del fotograma hasta la visualización de la emoción en el panel del supervisor. Este tiempo de respuesta permite considerar al sistema como apto para aplicaciones en tiempo real, ya que las actualizaciones se realizan de manera fluida sin generar retrasos perceptibles en la supervisión.
+
+Asimismo, el sistema logró procesar correctamente más del 98 \% de los fotogramas capturados durante las pruebas, manteniendo una transmisión continua de información emocional hacia la plataforma web. Esta capacidad de procesamiento permitió que los supervisores visualizaran en tiempo real los cambios emocionales de los agentes, así como las alertas generadas por el mecanismo de detección de emociones negativas sostenidas.
+
+En conjunto, los resultados obtenidos demuestran que la integración de EfficientNet-B3 dentro de una arquitectura web de monitoreo emocional permite alcanzar niveles adecuados de precisión, velocidad de respuesta y estabilidad operativa. Estas características resultan fundamentales para aplicaciones de supervisión continua, donde la información debe ser procesada y presentada de manera oportuna para apoyar la toma de decisiones en tiempo real.
+
+
+\noindent
+\resizebox{\linewidth}{!}{
+\begin{tabular}{|c|c|}
+\hline
+\textbf{Métrica} & \textbf{Resultado} \\
+\hline
+Precisión del modelo & $\sim 89\%$ \\
+\hline
+Latencia promedio & 160--170 ms \\
+\hline
+Frames procesados correctamente & $> 98\%$ \\
+\hline
+Tipo de entorno & Tiempo real (call center) \\
+\hline
+Modelo utilizado & EfficientNet-B3 \\
+\hline
+Dataset & AffectNet \\
+\hline
+Detección de emociones & En tiempo real \\
+\hline
+Generación de alertas & Sí (emociones negativas sostenidas) \\
+\hline
+\end{tabular}
+}
+\captionof{table}{Resultados del sistema en entorno real de cobranzas}
+\label{tab:results}
+
+Como se muestra en la Tabla \ref{tab:results}, el sistema mantiene un desempeño estable en condiciones reales, destacando por su baja latencia, alta tasa de procesamiento y un nivel adecuado de precisión en la detección emocional.
+
+\subsection{System Stability}
+
+
+
+El sistema también demostró una alta estabilidad durante períodos prolongados de operación continua dentro del horario laboral. En promedio, se logró procesar más del 98 \% de los fotogramas sin fallos ni reinicios del pipeline, lo que evidencia la robustez de la arquitectura implementada.
+
+Esta estabilidad es un factor crítico en entornos productivos, ya que permite mantener un monitoreo constante del estado emocional del agente sin interrupciones que puedan afectar la experiencia de uso o la continuidad del servicio.
+
+Durante las sesiones de evaluación, el sistema mantuvo un comportamiento consistente frente a variaciones normales del entorno, incluyendo movimientos naturales del rostro, cambios de postura y diferencias moderadas en las condiciones de iluminación. Asimismo, la comunicación entre los módulos de captura, procesamiento y visualización permitió que la información emocional fuera actualizada de manera continua en el dashboard del supervisor, garantizando la disponibilidad de los datos para su análisis en tiempo real.
+
+\subsection{Alert Mechanism Evaluation}
+
+Un componente clave del sistema es el mecanismo de generación de alertas automáticas. Durante la evaluación, se verificó que cuando el agente presentaba emociones negativas sostenidas como frustración, tensión o agotamiento dentro de un intervalo de tiempo definido, el sistema generaba notificaciones inmediatas dirigidas al supervisor.
+
+Estas alertas permitieron identificar momentos críticos en la interacción con los clientes, facilitando intervenciones oportunas. En varios casos, se observó que la detección temprana de estos estados emocionales podía anticipar situaciones de conflicto o deterioro en la calidad de la atención, lo que resalta el valor práctico del sistema en la gestión del equipo.
+
+Para evitar la generación de alertas innecesarias provocadas por cambios momentáneos en las expresiones faciales, el sistema emplea un mecanismo de análisis basado en ventanas temporales. De esta manera, las notificaciones solo se activan cuando las emociones negativas permanecen durante un período determinado o representan la emoción predominante dentro del intervalo analizado. Este enfoque contribuye a mejorar la confiabilidad de las alertas y reduce la probabilidad de falsos positivos durante el monitoreo continuo.
+
+\subsection{Discussion}
+
+Adicionalmente, se observó que la información generada por el sistema no solo permite monitorear el estado emocional en tiempo real, sino también analizar tendencias a lo largo de la jornada laboral. Esto proporciona una perspectiva más amplia del comportamiento del agente, permitiendo identificar patrones recurrentes de estrés o fatiga.
+
+En comparación con los métodos tradicionales de supervisión, basados principalmente en métricas operativas, el sistema propuesto introduce una dimensión adicional relacionada con el estado emocional, lo que contribuye a una gestión más integral del desempeño.
+
+Los resultados obtenidos guardan relación con investigaciones recientes que han demostrado el potencial de las redes neuronales convolucionales para tareas de reconocimiento emocional. Sin embargo, mientras que muchos trabajos son evaluados principalmente sobre conjuntos de datos controlados o escenarios experimentales, la presente propuesta fue validada en un entorno real de cobranzas, donde existen factores adicionales como movimientos naturales del usuario, variaciones de iluminación y condiciones propias de la actividad laboral. Esto permite valorar los resultados alcanzados desde una perspectiva práctica, considerando no solo la precisión del modelo, sino también su capacidad de integración dentro de los procesos operativos de un call center.
+
+Si bien los resultados obtenidos fueron favorables, es importante considerar algunas limitaciones del estudio. La evaluación fue realizada con un número reducido de participantes y en un único entorno de cobranzas, por lo que los resultados no pueden generalizarse completamente a otros contextos organizacionales. Asimismo, factores como oclusiones prolongadas del rostro, cambios extremos de iluminación o variaciones significativas en la posición de la cámara podrían afectar el desempeño del sistema. Estas limitaciones representan oportunidades para futuros trabajos orientados a mejorar la robustez y escalabilidad de la solución propuesta.
+
+Asimismo, la adopción de tecnologías de Emotion AI en entornos laborales no depende únicamente de su precisión o capacidad técnica, sino también de la percepción que los trabajadores tienen sobre su utilidad y propósito. Estudios recientes realizados en organizaciones donde se implementaron mecanismos de monitoreo emocional muestran que los empleados suelen presentar una actitud favorable hacia estas tecnologías cuando perciben beneficios directos relacionados con su bienestar y desempeño laboral \cite{b12}. Los resultados de dicho estudio evidencian que los trabajadores valoran positivamente recibir información sobre su estado de bienestar, siempre que exista claridad respecto a los objetivos del monitoreo y a la forma en que los datos son utilizados.
+
+Sin embargo, los autores también señalan que, incluso en contextos donde existe confianza hacia la organización y familiaridad con la tecnología, persisten preocupaciones relacionadas con la privacidad y el tratamiento de la información recopilada \cite{b12}. En este sentido, la transparencia, la comunicación abierta y la existencia de políticas claras de protección de datos son elementos fundamentales para promover la aceptación de sistemas de monitoreo emocional dentro de las organizaciones. Estos hallazgos resultan consistentes con la propuesta desarrollada en esta investigación, ya que evidencian que el éxito de las soluciones basadas en Emotion AI no depende únicamente del desempeño del modelo de inteligencia artificial, sino también de la confianza que los usuarios depositan en el sistema y en la organización responsable de su implementación.
+
+
+
+En conjunto, los resultados experimentales confirman que el sistema propuesto opera de manera efectiva en un entorno real de call center de cobranzas, manteniendo niveles adecuados de precisión, baja latencia y alta estabilidad. Asimismo, evidencian que la integración de técnicas de reconocimiento emocional dentro de una arquitectura web es viable y útil para apoyar la toma de decisiones gerenciales, permitiendo detectar tempranamente estados emocionales adversos y mejorar la gestión del bienestar y el rendimiento del equipo.
+
+\subsection{System Validation}
+
+Con el fin de verificar el correcto funcionamiento de la solución propuesta, se ejecutó un conjunto de 73 casos de prueba que abarcaron funcionalidades relacionadas con el monitoreo emocional, visualización de dashboards, generación de alertas, autenticación de usuarios e integración entre los diferentes componentes de la plataforma. Las pruebas fueron realizadas durante las etapas de validación funcional e integración del sistema, permitiendo comprobar el cumplimiento de los requisitos definidos para la solución.
+
+\begin{table}[htbp]
+\caption{Resultados de la validación funcional del sistema}
+\label{tab:validation}
+\centering
+\begin{tabular}{|l|c|}
+\hline
+\textbf{Resultado} & \textbf{Cantidad} \\
+\hline
+Casos exitosos en la primera ejecución & 68 \\
+\hline
+Casos corregidos y validados posteriormente & 5 \\
+\hline
+Total de casos ejecutados & 73 \\
+\hline
+\end{tabular}
+\end{table}
+
+Como se observa en la Tabla IV, la mayoría de los casos de prueba fueron superados satisfactoriamente durante la primera ejecución. Los cinco casos que presentaron incidencias iniciales estuvieron asociados principalmente a procesos de integración y validación de funcionalidades específicas. Tras la identificación de las causas y la aplicación de las correcciones correspondientes, todos los casos fueron ejecutados nuevamente obteniendo resultados satisfactorios.
+
+Los casos de prueba ejecutados cubrieron diferentes niveles de validación dentro de la solución propuesta, incluyendo pruebas funcionales, pruebas de integración y escenarios de validación de requisitos. Entre los aspectos evaluados se consideraron la captura y procesamiento de emociones en tiempo real, la visualización de información emocional en los dashboards, la generación automática de alertas ante emociones negativas sostenidas, la autenticación de usuarios y la comunicación entre los diferentes servicios que conforman la arquitectura. La ejecución de estos escenarios permitió verificar no solo el correcto funcionamiento individual de cada módulo, sino también la consistencia del flujo completo de información desde la captura de imágenes hasta la presentación de resultados para supervisores y administradores.
+
+
+Los resultados obtenidos evidencian un alto nivel de cumplimiento de los requisitos funcionales definidos para el sistema. Asimismo, demuestran que la arquitectura implementada permite integrar de manera adecuada los componentes de captura, procesamiento emocional, generación de alertas y visualización de información, garantizando el correcto funcionamiento de la solución en un entorno operativo real.
+
+Adicionalmente, los resultados obtenidos durante la validación evidenciaron que la solución mantiene un comportamiento consistente frente a diferentes condiciones de uso, garantizando la correcta sincronización entre los componentes responsables de la captura, procesamiento, almacenamiento y visualización de la información emocional. Esto permitió confirmar que la arquitectura propuesta es capaz de soportar las operaciones requeridas para el monitoreo emocional continuo dentro de un entorno de cobranzas, proporcionando una base sólida para futuras ampliaciones y mejoras funcionales.
+
+
+\section{Conclusions and Perspectives}
+
+Los resultados obtenidos muestran que el sistema desarrollado funciona de manera efectiva tanto a nivel técnico como operativo para monitorear en tiempo real el estado emocional de los agentes de un call center de cobranzas. La incorporación de EfficientNet-B3, previamente entrenado con AffectNet, dentro de una arquitectura web orientada al monitoreo emocional permitió alcanzar una precisión aproximada del 89\% en la clasificación de emociones básicas, una latencia promedio de entre 160 y 170 milisegundos y una tasa de procesamiento superior al 98\% de los fotogramas capturados. Asimismo, el sistema logró identificar emociones negativas sostenidas y generar alertas automáticas para los supervisores, proporcionando información útil para la toma de decisiones y contribuyendo tanto al bienestar de los agentes como a la eficiencia operativa del área.
+
+
+La experiencia en un entorno real confirmó que la información emocional puede complementar muy bien los indicadores de rendimiento que se usan tradicionalmente, ofreciendo una mirada más completa del estado del agente durante momentos de alta presión. Esto refuerza la idea de que los sistemas capaces de interpretar emociones pueden servir como apoyo para detectar situaciones de estrés antes de que escalen y, con ello, mejorar la calidad del servicio brindado al cliente.
+
+La experiencia obtenida durante la implementación y evaluación de la solución evidencia que las tecnologías de reconocimiento emocional pueden complementar los mecanismos tradicionales de supervisión utilizados en los call centers. La capacidad de identificar patrones emocionales de manera continua proporciona información adicional para apoyar estrategias orientadas al bienestar laboral, reducir riesgos asociados al estrés prolongado y favorecer una gestión más proactiva de los equipos de trabajo. En este sentido, la propuesta desarrollada demuestra el potencial de la inteligencia artificial como herramienta de apoyo para la gestión emocional dentro de entornos laborales de alta exigencia.
+
+De cara al futuro, la investigación abre diversas oportunidades de mejora y expansión. Una línea de trabajo consiste en analizar la evolución temporal de las emociones de los agentes a lo largo de jornadas laborales completas, permitiendo identificar tendencias emocionales asociadas a determinados horarios, cargas de trabajo o tipos de interacción con clientes. Asimismo, sería posible incorporar mecanismos de personalización que ajusten los umbrales de detección según las características particulares de cada usuario, mejorando la precisión del monitoreo emocional.
+
+Otra línea de investigación consiste en profundizar el análisis temporal de las emociones detectadas, permitiendo identificar patrones recurrentes asociados a determinados momentos de la jornada laboral o a periodos prolongados de carga emocional. De esta manera, el sistema podría evolucionar desde un mecanismo de monitoreo en tiempo real hacia una herramienta de apoyo para la gestión preventiva del bienestar laboral, proporcionando información útil para la planificación de estrategias de acompañamiento y seguimiento de los agentes.
+
+
+Finalmente, considerando que este tipo de sistemas procesa información altamente sensible, futuras implementaciones deberán continuar fortaleciendo aspectos relacionados con la privacidad, la transparencia y el uso ético de los datos emocionales. Garantizar mecanismos adecuados de protección de la información y comunicación clara con los trabajadores será fundamental para promover la aceptación y adopción responsable de tecnologías de Emotion AI dentro de los entornos laborales.
+
+
+
+
+\begin{thebibliography}{00}
+\bibitem{b1} Fida, A., Umer, M., Saidani, O., Hamdi, M., Alnowaiser, K., Bisogni, C., Abate, A. F., & Ashraf, I. (2025a). Real time emotions recognition through facial expressions. Multimedia Tools and Applications, 84(29), 34753–34780. https://doi.org/10.1007/s11042-023-16722-x
+\bibitem{b2} Zhang, Y., Fei, Z., Li, X., Zhou, W., & Fei, M. (2025a). A method for recognizing facial expression intensity based on facial muscle variations. Multimedia Tools and Applications, 84(18), 19087–19116. https://doi.org/10.1007/s11042-024-19779-4 
+\bibitem{b3} Majeed, A., & Mujtaba, H. (2025b). UMEDNet: a multimodal approach for emotion detection in the Urdu language. PeerJ Computer Science, 11, 1–28. https://doi.org/10.7717/peerj-cs.2861
+\bibitem{b4} Zhang, M., Yu, A., Sheng, X., Park, J., Rhee, J., & Cho, K. (2025b). EmoBERTa–CNN: Hybrid Deep Learning Approach Capturing Global Semantics and Local Features for Enhanced Emotion Recognition in Conversational Settings. Mathematics, 13(15). https://doi.org/10.3390/math13152438
+\bibitem{b5} Kumar, G. S., & Ankayarkanni, B. (2025b). Facial expression recognition for stress detection: A Conv-XGBoost Algorithm approach. Journal of Intelligent and Fuzzy Systems, 49(1), 31–45. https://doi.org/10.3233/JIFS-237820
+\bibitem{b6} Jeon, M. K., Yoon, H., & Yang, Y. (2022b). Emotional Dissonance, Job Stress, and Intrinsic Motivation of Married Women Working in Call Centers: The Roles of Work Overload and Work-Family Conflict. Administrative Sciences, 12(1). https://doi.org/10.3390/admsci12010027
+\bibitem{b7} Heris, A. Y. (2024a). Beyond Variability: A Causal Perspective on Basic Emotions. Journal of Philosophical Investigations, 18(48), 291–308. https://doi.org/10.22034/jpiut.2024.62285.3804
+\bibitem{b8} de Morais, D., Maximiano-Barreto, M. A., Luchesi, B. M., Muniz, M., & Chagas, M. H. N. (2024a). Development and validation of a face database for the recognition of facial expressions of basic emotions in the Brazilian population. Psicologia: Reflexao e Critica, 37(1). https://doi.org/10.1186/s41155-024-00325-y
+\bibitem{b9} I. Moral, C. F. J. P. Tajonera, and D. V. Madrigal, “Occupational Stress and Coping Mechanisms of Inbound Call Center Agents of a Business Process Outsourcing (BPO) in the Philippines,” Technium Social Sciences Journal, vol. 75, pp. 169–178, Sep. 2025, doi: 10.47577/tssj.v75i1.13172.
+
+
+\bibitem{b10} Diya, S. T., Ferdos, M. J., Rahman, M. M., Sutradhar, Y., Zaman, Z., et al. (2026). Detecting genuine versus fake emotions: A dual-task deep learning approach using facial expression analysis. *Emerging Science Journal*. https://doi.org/10.28991/ESJ-2026-010-02-018
+
+\bibitem{b11} Berrouachedi, A., Jaziri, R., & Bernard, G. (2026). CNN-DET: A hybrid deep learning architecture for emotion recognition. *Expert Systems with Applications*. https://doi.org/10.1016/j.eswa.2026.131377
+
+\bibitem{b12} Piispanen, J.-R., & Rousi, R. (2024). Emotion AI in workplace environments: A case study. arXiv. https://doi.org/10.48550/arXiv.2412.09251
+
+\end{thebibliography}
+\vspace{12pt}
+
+
+\end{document}
